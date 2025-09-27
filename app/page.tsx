@@ -3,15 +3,19 @@
 
 import { useState, FormEvent } from "react";
 import { useCopilotChat } from "@copilotkit/react-core";
+import { TextMessage, MessageRole } from "@copilotkit/runtime-client-gql";
 
 export default function Home() {
-  const { messages, appendMessage, isLoading } = useCopilotChat();
+  const { visibleMessages, appendMessage, isLoading } = useCopilotChat();
   const [input, setInput] = useState("");
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!input.trim()) return;
-    await appendMessage({ role: "user", content: input.trim() });
+    await appendMessage(new TextMessage({ 
+      role: MessageRole.User, 
+      content: input.trim() 
+    }));
     setInput("");
   }
 
@@ -21,18 +25,23 @@ export default function Home() {
 
       {/* transcript */}
       <div className="flex-1 border rounded-lg p-4 overflow-y-auto space-y-3">
-        {messages.map((m, i) => (
-          <div key={i} className={m.role === "user" ? "text-right" : "text-left"}>
-            <div
-              className={
-                "inline-block rounded-xl px-3 py-2 " +
-                (m.role === "user" ? "bg-black text-white" : "bg-gray-100")
-              }
-            >
-              {m.content}
-            </div>
-          </div>
-        ))}
+        {visibleMessages.map((m, i) => {
+          if (m.isTextMessage()) {
+            return (
+              <div key={i} className={m.role === "user" ? "text-right" : "text-left"}>
+                <div
+                  className={
+                    "inline-block rounded-xl px-3 py-2 " +
+                    (m.role === "user" ? "bg-black text-white" : "bg-gray-100")
+                  }
+                >
+                  {m.content}
+                </div>
+              </div>
+            );
+          }
+          return null;
+        })}
         {isLoading && <div className="text-sm text-gray-500">Thinking…</div>}
       </div>
 
