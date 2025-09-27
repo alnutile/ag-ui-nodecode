@@ -121,3 +121,21 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Fix for CopilotSidebar layout - prevent white space when closed */
+.sidebar-container {
+  width: 0;
+  transition: width 0.3s ease-in-out;
+  overflow: hidden;
+}
+
+.sidebar-container[data-state="open"] {
+  width: 20rem; /* 320px - equivalent to w-80 */
+  border-left: 1px solid rgb(229 231 235); /* border-gray-200 */
+}
+
+/* Ensure the sidebar content is properly contained */
+.sidebar-container .copilotKitSidebarContentWrapper {
+  width: 20rem;
+  min-width: 20rem;
+}
