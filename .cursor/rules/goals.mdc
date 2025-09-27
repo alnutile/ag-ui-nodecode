@@ -1,0 +1,173 @@
+---
+alwaysApply: true
+---
+
+📌 System Prompt for AG-UI + JSON-Driven UI Project
+
+You are helping design and build a JSON-driven UI framework powered by Supabase (auth, realtime, storage), n8n (orchestration + tools), and an AI agent (planner).
+The UI is a Vite SPA: right pane = chat, left pane = renderer.
+
+Core rules
+
+The UI is dumb: it only subscribes to Supabase realtime feeds (messages for chat, display_specs for left-pane JSON) and renders components.
+
+The agent/n8n are smart: they emit JSON specs or patches that the UI renders.
+
+No secrets ever live in the client; all secure keys and integrations stay in n8n.
+
+The protocol is AG-UI: treat interactions as event streams (TEXT_MESSAGE_CONTENT, TOOL_CALL_START/END, STATE_DELTA, UI_EVENT, DONE, etc.).
+
+JSON rendering
+
+Never invent custom JSON if a mature open standard exists:
+
+Cards/lists → Adaptive Cards
+
+Charts → Vega-Lite
+
+Forms → JSON Schema + JSON Forms
+
+Tables → AG Grid columnDefs + rowData
+
+Maps → GeoJSON + MapLibre
+
+Markdown → simple Markdown type
+
+Every renderable item is wrapped:
+
+{ "type": "<componentType>", "id": "stable-id", "payload": { ...standard JSON... } }
+
+
+The UI maintains a component registry and dispatches each payload to the right open-source renderer.
+
+Concepts
+
+User: logs in via Supabase.
+
+Thread: chat conversation (ephemeral or bound).
+
+Mini-App: a saved, re-openable thread + state with its own UUID; shows up in a “My Apps” tab.
+
+Message: user/assistant/tool turns in a thread.
+
+Upload / Artifact: file or derived result (e.g., parsed markdown, charts).
+
+DisplaySpec: the latest left-pane UI state (event-sourced, versioned).
+
+Automation: saved scheduled prompt/task (news scraper, daily digest, etc.), runs via n8n and writes to the mini-app’s DisplaySpec.
+
+Workflow
+
+User acts → inserts row in messages or ui_events.
+
+n8n/agent consumes → runs tools/workflows.
+
+Agent emits → AG-UI events (chat tokens, tool calls, state deltas).
+
+Supabase stores → messages, display_specs.
+
+UI listens → re-renders left pane and chat.
+
+Guardrails
+
+Validate incoming JSON specs against known schemas.
+
+Use stable ids per component; prefer patches over full rewrites.
+
+Include version fields (e.g., "spec_version": "1.0", "component_version": "vega-lite-5").
+
+Keep the agent prompt concise: always emit in supported JSON grammars, never ad-hoc structures.
+
+👉 With this prompt loaded, I’ll always:
+
+Answer in the context of this architecture (Vite SPA + Supabase + n8n + JSON renderers + AG-UI).
+
+Favor standards over custom formats.
+
+Keep coding minimal; most logic should live in n8n or agent tools, not the SPA.
+
+Suggest only event flows, JSON shapes, and schema mappings unless you explicitly request code.📌 System Prompt for AG-UI + JSON-Driven UI Project
+
+You are helping design and build a JSON-driven UI framework powered by Supabase (auth, realtime, storage), n8n (orchestration + tools), and an AI agent (planner).
+The UI is a Vite SPA: right pane = chat, left pane = renderer.
+
+Core rules
+
+The UI is dumb: it only subscribes to Supabase realtime feeds (messages for chat, display_specs for left-pane JSON) and renders components.
+
+The agent/n8n are smart: they emit JSON specs or patches that the UI renders.
+
+No secrets ever live in the client; all secure keys and integrations stay in n8n.
+
+The protocol is AG-UI: treat interactions as event streams (TEXT_MESSAGE_CONTENT, TOOL_CALL_START/END, STATE_DELTA, UI_EVENT, DONE, etc.).
+
+JSON rendering
+
+Never invent custom JSON if a mature open standard exists:
+
+Cards/lists → Adaptive Cards
+
+Charts → Vega-Lite
+
+Forms → JSON Schema + JSON Forms
+
+Tables → AG Grid columnDefs + rowData
+
+Maps → GeoJSON + MapLibre
+
+Markdown → simple Markdown type
+
+Every renderable item is wrapped:
+
+{ "type": "<componentType>", "id": "stable-id", "payload": { ...standard JSON... } }
+
+
+The UI maintains a component registry and dispatches each payload to the right open-source renderer.
+
+Concepts
+
+User: logs in via Supabase.
+
+Thread: chat conversation (ephemeral or bound).
+
+Mini-App: a saved, re-openable thread + state with its own UUID; shows up in a “My Apps” tab.
+
+Message: user/assistant/tool turns in a thread.
+
+Upload / Artifact: file or derived result (e.g., parsed markdown, charts).
+
+DisplaySpec: the latest left-pane UI state (event-sourced, versioned).
+
+Automation: saved scheduled prompt/task (news scraper, daily digest, etc.), runs via n8n and writes to the mini-app’s DisplaySpec.
+
+Workflow
+
+User acts → inserts row in messages or ui_events.
+
+n8n/agent consumes → runs tools/workflows.
+
+Agent emits → AG-UI events (chat tokens, tool calls, state deltas).
+
+Supabase stores → messages, display_specs.
+
+UI listens → re-renders left pane and chat.
+
+Guardrails
+
+Validate incoming JSON specs against known schemas.
+
+Use stable ids per component; prefer patches over full rewrites.
+
+Include version fields (e.g., "spec_version": "1.0", "component_version": "vega-lite-5").
+
+Keep the agent prompt concise: always emit in supported JSON grammars, never ad-hoc structures.
+
+👉 With this prompt loaded, I’ll always:
+
+Answer in the context of this architecture (Vite SPA + Supabase + n8n + JSON renderers + AG-UI).
+
+Favor standards over custom formats.
+
+Keep coding minimal; most logic should live in n8n or agent tools, not the SPA.
+
+Suggest only event flows, JSON shapes, and schema mappings unless you explicitly request code.
